@@ -55,6 +55,7 @@ const INIT_SETTING = {
 
 	isShowClose: true, // 是否显示关闭按钮
 	isLoopNotice: true, // 是否开启首尾循环跳转提示
+	isFollowViewport: true, // 是否基于当前浏览位置首次跳转
 	isShowTooltip: true // 是否显示按钮提示气泡
 }
 
@@ -445,7 +446,7 @@ export const Options = () => {
 								<span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
 								<span>{t('更新日志')}</span>
 								<span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300">
-									v5.0
+									v5.1
 								</span>
 							</a>
 

@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from 'preact/compat'
 import { Input } from '../../components/Input'
-import { reCheckTree, closePop, observerBodyAndOpenShadowRoot, useDebounce, debounce } from './features'
+import { reCheckTree, closePop, observerBodyAndOpenShadowRoot, useDebounce, debounce, findViewportMatch } from './features'
 import { Tooltip } from '../../components/Tooltip'
 import { Rnd } from 'react-rnd'
 import { applyAppLanguage } from '../../i18n'
@@ -350,11 +350,14 @@ export const Pop = () => {
 		if (e.data.type === 'swe_updateSettings') {
 			const [ sessionStorage, syncStorage, locStorage ] = await Promise.all([
 				chrome.storage.session.get(['frames']),
-				chrome.storage.sync.get(['isMatchCase', 'isWord', 'isReg', 'isLive']),
+				chrome.storage.sync.get(['isMatchCase', 'isWord', 'isReg', 'isLive', 'swe_setting']),
 				chrome.storage.local.get(['searchValue'])
 			])
 			setFrames(sessionStorage.frames)
 			setSearchValue(locStorage.searchValue || '')
+			if (syncStorage.swe_setting) {
+				setSweSetting(syncStorage.swe_setting)
+			}
 			setOptions({
 				isMatchCase: Boolean(syncStorage.isMatchCase),
 				isWord: Boolean(syncStorage.isWord),
@@ -444,14 +447,46 @@ export const Pop = () => {
 		const sum = resultSum.reduce((acc, cur) => acc + (cur.sum || 0), 0);
 		if (sum === 0) return;
 
-		let nextIndex = activeResult + step;
-		if (nextIndex > sum) nextIndex = 1;
-		if (nextIndex <= 0) nextIndex = sum;
+		let nextIndex;
+		let isWrappedFromViewport = false;
+		const isFollowViewport = sweSetting.isFollowViewport ?? true;
+
+		if (activeResult === 0 && isFollowViewport) {
+			const validFrames = resultSum.filter(item => (item?.sum || 0) > 0);
+			if (validFrames.length === 1 && Number(validFrames[0].frameId) === 0) {
+				// 仅主页面存在匹配项时，直接在当前上下文同步计算，零跨进程通信开销
+				const localRes = findViewportMatch(step);
+				if (localRes && localRes.matched) {
+					nextIndex = localRes.index;
+				} else {
+					nextIndex = step > 0 ? 1 : sum;
+					isWrappedFromViewport = true;
+				}
+			} else {
+				// 含子 iframe 匹配项时，由后台协同各有效帧视口位置计算全局偏移下标
+				const remoteRes = await chrome?.runtime?.sendMessage({
+					action: 'getInitialActiveResult',
+					data: { step }
+				}).catch(() => null);
+				if (remoteRes && typeof remoteRes.index === 'number') {
+					nextIndex = remoteRes.index;
+					isWrappedFromViewport = Boolean(remoteRes.wrapped);
+				} else {
+					nextIndex = step > 0 ? 1 : sum;
+				}
+			}
+		} else {
+			nextIndex = activeResult + step;
+			if (nextIndex > sum) nextIndex = 1;
+			if (nextIndex <= 0) nextIndex = sum;
+		}
 
 		// 检查首尾循环边界提示 (1 ↔ n)：看在页面中的相对位置（1 在网页顶端，n 在网页底端）
 		if (sum > 1 && (sweSetting.isLoopNotice ?? true)) {
 			let direction = null;
-			if (step > 0 && activeResult === sum) {
+			if (isWrappedFromViewport) {
+				direction = step > 0 ? 'up' : 'down';
+			} else if (step > 0 && activeResult === sum) {
 				direction = 'up'; // n -> 1: 从网页底部跳回网页顶端 (UP)
 			} else if (step < 0 && activeResult === 1) {
 				direction = 'down'; // 1 -> n: 从网页顶端跳到网页底端 (DOWN)

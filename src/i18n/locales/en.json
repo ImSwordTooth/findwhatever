@@ -230,6 +230,8 @@
   "在输入框获得焦点时，可按 Enter（下一个）或 Shift + Enter（上一个）快速跳转。": "When the input box is focused, press Enter (next) or Shift + Enter (previous) to jump quickly.",
   "开启首尾循环跳转提示": "Enable wrap-around jump notice",
   "在最后一项跳回第一项、或从第一项跳至最后一项时，在数字上方展示方向脱壳虚影": "Displays a directional ghost echo animation above the count when looping from the last item to the first, or vice versa.",
+  "基于当前浏览位置首次跳转": "Start jumping from current scroll position",
+  "开启后首次点击上/下一个将从当前视口位置就近查找；关闭后始终从页面第一项开始跳转": "When enabled, the first Next/Previous jump starts from the nearest match in the current viewport; when disabled, it always starts from the first match on the page.",
   "启用后严格区分英文字母大小写（如匹配 Apple 不会命中 apple）；关闭时默认不区分大小写。": "When enabled, case-sensitivity is strictly enforced (e.g. \"Apple\" will not match \"apple\"); disabled by default.",
   "启用后仅匹配完整独立的英文单词（基于正则表达式词边界 \\b），例如检索 spec 时不会误匹配 special 中的前缀片段。适合代码变量或英文精确定位。": "Matches whole standalone words only (using regex word boundary \\b), so searching \"spec\" will not match \"special\". Ideal for code identifiers or precise vocabulary searches.",
   "启用后支持使用正则表达式语法进行高级查找。由于复杂正则匹配计算开销较大，系统提供了独立的防抖时长保护。": "Enables advanced search using regular expression syntax. Due to higher computing overhead of complex regex matching, an independent debounce timer is provided for protection.",

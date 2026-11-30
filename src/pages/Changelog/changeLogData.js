@@ -1,5 +1,14 @@
 export const CHANGELOG_DATA = [
 	{
+		version: 'v5.1.0',
+		date: '2026-11-30',
+		isMajor: false,
+		contentList: [
+			'支持基于当前浏览位置就近查找首次跳转的匹配项，并在设置页新增对应开关',
+			'优化匹配项滚动定位逻辑：已在当前视口安全区内的结果原地高亮不滚动，出视口时再居中滚动'
+		]
+	},
+	{
 		version: 'v5.0.0',
 		date: '2026-09-22',
 		isMajor: true,

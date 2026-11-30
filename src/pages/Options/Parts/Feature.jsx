@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Tooltip } from '../../../components/Tooltip'
 import { Switch } from '../../../components/Switch'
 import { InputNumber } from '../../../components/InputNumber'
-import { SettingRow } from '../../../components/SettingCard'
+import { SettingCard, SettingRow } from '../../../components/SettingCard'
 import { SettingContext } from '../Options'
 import { Shortcut } from '../../../components/Shortcut'
 import UpArrowSvg from '../../../assets/svg/upArrow.svg'
@@ -34,13 +34,20 @@ export const Feature = () => {
 						{t('在输入框获得焦点时，可按 Enter（下一个）或 Shift + Enter（上一个）快速跳转。')}
 					</p>
 
-					<SettingRow
-						standalone
-						label={t('开启首尾循环跳转提示')}
-						tip={t('在最后一项跳回第一项、或从第一项跳至最后一项时，在数字上方展示方向脱壳虚影')}
-					>
-						<Switch size="small" checked={setting.isLoopNotice ?? true} onChange={e => updateSetting('isLoopNotice', e)} />
-					</SettingRow>
+					<SettingCard>
+						<SettingRow
+							label={t('基于当前浏览位置首次跳转')}
+							tip={t('开启后首次点击上/下一个将从当前视口位置就近查找；关闭后始终从页面第一项开始跳转')}
+						>
+							<Switch size="small" checked={setting.isFollowViewport ?? true} onChange={e => updateSetting('isFollowViewport', e)} />
+						</SettingRow>
+						<SettingRow
+							label={t('开启首尾循环跳转提示')}
+							tip={t('在最后一项跳回第一项、或从第一项跳至最后一项时，在数字上方展示方向脱壳虚影')}
+						>
+							<Switch size="small" checked={setting.isLoopNotice ?? true} onChange={e => updateSetting('isLoopNotice', e)} />
+						</SettingRow>
+					</SettingCard>
 				</div>
 
 				{/* 2. 大小写敏感 */}

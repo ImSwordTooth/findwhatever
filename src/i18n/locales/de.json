@@ -230,6 +230,8 @@
   "在输入框获得焦点时，可按 Enter（下一个）或 Shift + Enter（上一个）快速跳转。": "Wenn das Eingabefeld fokussiert ist, können Sie mit Enter (nächster) oder Shift + Enter (vorheriger) schnell springen.",
   "开启首尾循环跳转提示": "Hinweis beim zyklischen Überspringen aktivieren",
   "在最后一项跳回第一项、或从第一项跳至最后一项时，在数字上方展示方向脱壳虚影": "Zeigt beim Springen vom letzten zum ersten Treffer (oder umgekehrt) einen Richtungsschatten über der Trefferzahl an.",
+  "基于当前浏览位置首次跳转": "Ersten Sprung ab aktueller Scroll-Position starten",
+  "开启后首次点击上/下一个将从当前视口位置就近查找；关闭后始终从页面第一项开始跳转": "Wenn aktiviert, beginnt der erste Vor-/Zurück-Sprung beim nächstgelegenen Treffer im aktuellen Sichtbereich; wenn deaktiviert, immer beim ersten Treffer der Seite.",
   "启用后严格区分英文字母大小写（如匹配 Apple 不会命中 apple）；关闭时默认不区分大小写。": "Wenn aktiviert, wird strikt zwischen Groß- und Kleinschreibung unterschieden (z. B. passt „Apple“ nicht zu „apple“).",
   "启用后仅匹配完整独立的英文单词（基于正则表达式词边界 \\b），例如检索 spec 时不会误匹配 special 中的前缀片段。适合代码变量或英文精确定位。": "Findet nur eigenständige ganze Wörter (mittels Regex-Wortgrenze \\b), sodass die Suche nach „spec“ nicht „special“ trifft. Ideal für Variablen im Code oder exakte Vokabeln.",
   "启用后支持使用正则表达式语法进行高级查找。由于复杂正则匹配计算开销较大，系统提供了独立的防抖时长保护。": "Ermöglicht die erweiterte Suche mit regulären Ausdrücken. Da komplexe Regex-Muster rechenintensiver sind, sorgt eine separate Debounce-Verzögerung für Schutz.",

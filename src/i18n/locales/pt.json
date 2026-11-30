@@ -230,6 +230,8 @@
   "在输入框获得焦点时，可按 Enter（下一个）或 Shift + Enter（上一个）快速跳转。": "Quando a caixa estiver em foco, pressione Enter (próximo) ou Shift + Enter (anterior) para navegar rapidamente.",
   "开启首尾循环跳转提示": "Ativar aviso de transição cíclica",
   "在最后一项跳回第一项、或从第一项跳至最后一项时，在数字上方展示方向脱壳虚影": "Exibe uma animação de rastro direcional sobre o contador ao passar do último para o primeiro item (ou vice-versa).",
+  "基于当前浏览位置首次跳转": "Iniciar primeiro salto da posição atual",
+  "开启后首次点击上/下一个将从当前视口位置就近查找；关闭后始终从页面第一项开始跳转": "Quando ativado, o primeiro clique em próximo/anterior parte da área visível atual; quando desativado, sempre começa pelo primeiro resultado da página.",
   "启用后严格区分英文字母大小写（如匹配 Apple 不会命中 apple）；关闭时默认不区分大小写。": "Quando ativado, diferencia maiúsculas de minúsculas rigorosamente (ex: \"Apple\" não corresponderá a \"apple\").",
   "启用后仅匹配完整独立的英文单词（基于正则表达式词边界 \\b），例如检索 spec 时不会误匹配 special 中的前缀片段。适合代码变量或英文精确定位。": "Corresponde apenas a palavras inteiras independentes (usando o delimitador de palavra \\b). Por exemplo, buscar \"spec\" não encontrará \"special\". Ideal para código ou termos exatos.",
   "启用后支持使用正则表达式语法进行高级查找。由于复杂正则匹配计算开销较大，系统提供了独立的防抖时长保护。": "Permite buscas avançadas usando sintaxe de expressões regulares. Devido ao maior custo de processamento, um tempo de espera dedicado protege a fluidez.",

@@ -520,9 +520,167 @@ export const useDebounce = (value, delay, immediate) => {
 	return { debouncedValue, isDebounceOk };
 };
 
+const getValidMatchRect = (range, fallbackEl) => {
+	if (!range) return null
+	const rect = range.getBoundingClientRect()
+	if (rect.width > 0 || rect.height > 0) return rect
+
+	let cur = fallbackEl || (
+		range.startContainer?.nodeType === Node.ELEMENT_NODE
+			? range.startContainer
+			: range.startContainer?.parentElement
+	)
+	while (cur && cur !== document.documentElement) {
+		const r = cur.getBoundingClientRect?.()
+		if (r && (r.width > 0 || r.height > 0)) return r
+		const root = cur.getRootNode?.()
+		cur = cur.parentElement || (root instanceof ShadowRoot ? root.host : null)
+	}
+	return null
+}
+
+// 基于当前视口几何位置查找首次跳转的匹配项（1-based 下标）
+export const findViewportMatch = (step = 1) => {
+	const ranges = window.rangesFlat || []
+	const elements = window.filteredRangeList?.value || []
+	const len = ranges.length
+	if (len === 0) return null
+
+	const isDown = step > 0
+	const vh = window.innerHeight
+
+	// 1. 若处于子 iframe 中，由外向内累加顶层视口坐标偏移并判断整帧裁剪状态
+	let offsetY = 0
+	let isLocalCoords = false
+	if (window !== window.top) {
+		try {
+			const chain = []
+			let curWin = window
+			while (curWin !== curWin.top && curWin.frameElement) {
+				chain.unshift({
+					rect: curWin.frameElement.getBoundingClientRect(),
+					parentVh: curWin.parent.innerHeight
+				})
+				curWin = curWin.parent
+			}
+			if (curWin !== curWin.top) {
+				isLocalCoords = true
+			} else {
+				for (const { rect: fRect, parentVh } of chain) {
+					if (fRect.width === 0 && fRect.height === 0) {
+						return { index: isDown ? 1 : len, matched: false }
+					}
+					if (fRect.bottom <= 4) {
+						return isDown
+							? { index: 1, matched: false }
+							: { index: len, matched: true, isLocalCoords: false, top: offsetY + fRect.top, bottom: offsetY + fRect.bottom }
+					}
+					if (fRect.top >= parentVh - 4) {
+						return !isDown
+							? { index: len, matched: false }
+							: { index: 1, matched: true, isLocalCoords: false, top: offsetY + fRect.top, bottom: offsetY + fRect.bottom }
+					}
+					offsetY += fRect.top
+				}
+			}
+		} catch (e) {
+			isLocalCoords = true
+		}
+	}
+
+	const winScrolled = (window.scrollY || document.documentElement?.scrollTop || 0) > 4
+
+	// 仅对落入视口方向的候选节点按需检查祖先：局部滚动容器裁剪 & 非弹窗悬浮栏避让
+	const checkCandidate = (el, rect) => {
+		let cur = el
+		let isFixedOrSticky = false
+		let encounteredFixed = false
+		let isModal = false
+		let hasScrolledAncestor = false
+
+		while (cur && cur !== document.body && cur !== document.documentElement) {
+			if (cur.tagName === 'DIALOG' || cur.getAttribute?.('role') === 'dialog' || cur.getAttribute?.('aria-modal') === 'true') {
+				isModal = true
+			}
+			const style = window.getComputedStyle(cur)
+			const pos = style.position
+			if (pos === 'fixed' || pos === 'sticky') {
+				isFixedOrSticky = true
+				if (pos === 'fixed') encounteredFixed = true
+			}
+
+			const oy = style.overflowY
+			if ((oy === 'auto' || oy === 'scroll' || oy === 'overlay') && cur.scrollHeight > cur.clientHeight + 2) {
+				if (cur.scrollTop > 4) hasScrolledAncestor = true
+				if (!encounteredFixed) {
+					const cRect = cur.getBoundingClientRect()
+					if (isDown && cur.scrollTop > 4 && cRect.top > 0 && cRect.top < vh && rect.bottom <= cRect.top + 8) {
+						return 'clipped'
+					}
+					if (!isDown && cur.scrollTop + cur.clientHeight < cur.scrollHeight - 4 && cRect.bottom > 0 && cRect.bottom < vh && rect.top >= cRect.bottom - 8) {
+						return 'clipped'
+					}
+				}
+			}
+
+			const root = cur.getRootNode?.()
+			cur = cur.parentElement || (root instanceof ShadowRoot ? root.host : null)
+		}
+
+		if (isFixedOrSticky && !isModal && (winScrolled || hasScrolledAncestor)) {
+			return 'floating'
+		}
+		return 'ok'
+	}
+
+	// 2. 单一双向循环：先做纯几何粗筛（零 getComputedStyle），仅对命中候选执行祖先校验
+	let skipEl = null
+	for (let i = isDown ? 0 : len - 1; isDown ? i < len : i >= 0; i += isDown ? 1 : -1) {
+		const el = elements[i]
+		if (el && el === skipEl) continue
+
+		const rect = getValidMatchRect(ranges[i], el)
+		if (!rect) continue
+
+		const inDirection = isDown
+			? (rect.bottom > 8 && (rect.top >= -8 || rect.bottom > 24))
+			: (rect.top < vh - 8 && (rect.bottom <= vh + 8 || rect.top < vh - 24))
+
+		if (!inDirection) {
+			if (el && el.childElementCount === 0) {
+				const elRect = el.getBoundingClientRect()
+				if (isDown ? elRect.bottom <= 8 : elRect.top >= vh - 8) {
+					skipEl = el
+				}
+			}
+			continue
+		}
+
+		const status = checkCandidate(el, rect)
+		if (status !== 'ok') {
+			if (status === 'floating' && el) skipEl = el
+			continue
+		}
+
+		return {
+			index: i + 1,
+			matched: true,
+			isLocalCoords,
+			top: rect.top + offsetY,
+			bottom: rect.bottom + offsetY
+		}
+	}
+
+	return {
+		index: isDown ? 1 : len,
+		matched: false
+	}
+}
+
 window.__swe_doSearchOutside = doSearchOutside
 window.__swe_getSearchReg = getSearchReg
 window.__swe_reCheckTree = window.reCheckTree = reCheckTree
+window.__swe_findViewportMatch = findViewportMatch
 
 // 获取元素的隐藏状态，返回一个描述元素不可见的原因的字符串，如果不为空，说明元素不可见
 window.__swe_isElementVisible = isElementVisible
